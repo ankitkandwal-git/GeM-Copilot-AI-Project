@@ -1,5 +1,12 @@
 const express = require('express')
 const app = express()
+const corsConfig = require('./config/cors.js')
 app.use(express.json())
-
+const compressionConfig = require('./config/compression.js')
+const helmetConfig = require('./config/helmet.js')
+const rateLimiter = require('./config/rateLimiter.js')
+app.use(helmetConfig)
+app.use(corsConfig)
+app.use(compressionConfig)
+app.use(rateLimiter)
 module.exports = app
