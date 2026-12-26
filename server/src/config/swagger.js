@@ -1,20 +1,27 @@
 
-const swaggerJsdocs = require('swagger-docs')
+const swaggerJsdocs = require('swagger-jsdoc')
 const swaggerUi = require('swagger-ui-express')
 
 const options = {
     definition:{
-        openai: "3.0.0",
+        openapi: "3.0.0",
         info:{
             title:"GeM copilot AI",
             version:"1.0.0",
-            decription:"AI Powered Procurement Officer"
+            description:"AI Powered Procurement Officer"
         },
-        server:[
+        servers:[
             {
                 url:"http://localhost:5000/api/v1"
             }
         ]
     },
     apis:['./src/routes/*.js']
+}
+
+const specs = swaggerJsdocs(options)
+
+module.exports = {
+    swaggerUi,
+    specs
 }

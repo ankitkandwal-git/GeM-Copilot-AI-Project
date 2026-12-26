@@ -1,11 +1,10 @@
+const healthCheck = (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Server is running successfully.",
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+  });
+};
 
-const healthCheck = (req,res) =>{
-    res.status(200).json({
-        success:true,
-        message: 'Server running successfully'
-    })
-}
-
-module.exports = {
-    healthCheck
-}
+module.exports = { healthCheck };
