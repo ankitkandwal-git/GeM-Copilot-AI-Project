@@ -1,7 +1,8 @@
 const bcrypt = require('bcrypt')
 
 const ApiError = require('../utils/ApiError.js')
-
+const generateAccessToken = require("../utils/generateAccessToken");
+const generateRefreshToken = require("../utils/generateRefreshToken");
 const {findUserByEmail,createUser,findRoleByName} = require('../repositories/user.repositories.js')
 
 const registerUser = async(userData) =>{
@@ -25,14 +26,30 @@ const registerUser = async(userData) =>{
     }
 }
 
-const loginUser = async(userData) =>{
-      const {email,password} = userData;
-      const existedUser = await findUserByEmail(email)
-      if(!existedUser) throw new ApiError(404,"email not found");
-      const isPasswordMatch = await bcrypt.compare(password,existedUser.password)
-      if(!isPasswordMatch) throw new ApiError(401,"Invalid password");
-      return existedUser;
+const loginUser = async (userData) => {
+    const { email, password } = userData;
+    const existedUser = await findUserByEmail(email);
+    if (!existedUser) {
+        throw new ApiError(404, "Email not found");
     }
+    const isPasswordMatch = await bcrypt.compare(
+        password,
+        existedUser.password
+    );
+
+    if (!isPasswordMatch) {
+        throw new ApiError(401, "Invalid email or password");
+    }
+    const accessToken = generateAccessToken(existedUser);
+    const refreshToken = generateRefreshToken(existedUser);
+    delete existedUser.password;
+
+    return {
+        user: existedUser,
+        accessToken,
+        refreshToken,
+    };
+}
 
 
 

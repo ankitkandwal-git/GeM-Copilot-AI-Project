@@ -7,7 +7,7 @@ const generateToken = (user) => {
             email: user.email,
             role: user.role_name
         },
-        process.env.JWT_ACCESS_TOKEN,
+        process.env.JWT_ACCESS_SECRET,
         {
             expiresIn: '15m'
         }

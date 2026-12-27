@@ -1,3 +1,4 @@
+const { ZodError } = require("zod");
 
 const errorHandler = (err,req,res,next) =>{
     if(err instanceof ZodError){

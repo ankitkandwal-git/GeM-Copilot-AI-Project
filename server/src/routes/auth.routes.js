@@ -2,7 +2,7 @@ const express = require('express')
 const router = express.Router()
 
 const validate = require('../middleware/validate.middleware.js')
-const {register} = require('../controllers/auth.controller.js')
+const {register, login} = require('../controllers/auth.controller.js')
 const {loginSchema, registerSchema} = require('../validators/auth.validator.js')
 /**
  * @swagger
@@ -42,5 +42,29 @@ const {loginSchema, registerSchema} = require('../validators/auth.validator.js')
 
 
 router.post('/register', validate(registerSchema), register)
+/**
+ * @swagger
+ * /auth/login:
+ *   post:
+ *     summary: User Login
+ *     tags:
+ *       - Authentication
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               email:
+ *                 type: string
+ *               password:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Login successful
+ */
 
+
+router.post('/login',validate(loginSchema),login)
 module.exports = router
