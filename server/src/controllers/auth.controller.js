@@ -4,7 +4,8 @@ const ApiResponse = require('../utils/ApiResponse.js')
 const {
     registerUser,
     loginUser,
-    getCurrentUser: getCurrentUserService
+    getCurrentUser: getCurrentUserService,
+    refreshAccessToken
 } = require('../services/auth.service.js')
 
 const register = asyncHandler(async(req,res)=>{
@@ -38,4 +39,15 @@ const getCurrentUser = asyncHandler(async (req, res) => {
     );
 });
 
-module.exports = { register, login, getCurrentUser };
+const refreshToken = asyncHandler(async (req, res) => {
+    const result = await refreshAccessToken(req.validateData.body.refreshToken);
+    res.status(200).json(
+        new ApiResponse(
+            200,
+            "Access token refreshed successfully",
+            result
+        )
+    );
+});
+
+module.exports = { register, login, getCurrentUser, refreshToken };

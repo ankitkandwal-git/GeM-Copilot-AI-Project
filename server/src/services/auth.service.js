@@ -1,4 +1,5 @@
 const bcrypt = require('bcrypt')
+const jwt = require('jsonwebtoken')
 
 const ApiError = require('../utils/ApiError.js')
 const generateAccessToken = require("../utils/generateAccessToken");
@@ -75,4 +76,24 @@ const getCurrentUser = async (userId) => {
     };
 };
 
-module.exports = { registerUser, loginUser, getCurrentUser };
+const refreshAccessToken = async (token) => {
+    let decoded;
+    try {
+        decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET);
+    } catch (err) {
+        if (err.name === "TokenExpiredError") {
+            throw new ApiError(401, "Refresh token has expired");
+        }
+        throw new ApiError(401, "Invalid refresh token");
+    }
+
+    const user = await findUserById(decoded.id);
+    if (!user || user.is_active === false) {
+        throw new ApiError(401, "Unauthorized: User not found or inactive");
+    }
+
+    const accessToken = generateAccessToken(user);
+    return { accessToken };
+};
+
+module.exports = { registerUser, loginUser, getCurrentUser, refreshAccessToken };

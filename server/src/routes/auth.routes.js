@@ -3,8 +3,8 @@ const router = express.Router()
 
 const validate = require('../middleware/validate.middleware.js')
 const authMiddleware = require('../middleware/auth.middleware.js')
-const { register, login, getCurrentUser } = require('../controllers/auth.controller.js')
-const {loginSchema, registerSchema} = require('../validators/auth.validator.js')
+const { register, login, getCurrentUser, refreshToken } = require('../controllers/auth.controller.js')
+const { loginSchema, registerSchema, refreshTokenSchema } = require('../validators/auth.validator.js')
 /**
  * @swagger
  * /auth/register:
@@ -87,5 +87,33 @@ router.post('/login',validate(loginSchema),login)
  *         description: User not found
  */
 router.get('/me', authMiddleware, getCurrentUser)
+
+/**
+ * @swagger
+ * /auth/refresh-token:
+ *   post:
+ *     summary: Generate a new access token using a refresh token
+ *     tags:
+ *       - Authentication
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - refreshToken
+ *             properties:
+ *               refreshToken:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Access token refreshed successfully
+ *       400:
+ *         description: Validation failed
+ *       401:
+ *         description: Invalid or expired refresh token
+ */
+router.post('/refresh-token', validate(refreshTokenSchema), refreshToken)
 
 module.exports = router
