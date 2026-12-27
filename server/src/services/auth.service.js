@@ -96,4 +96,10 @@ const refreshAccessToken = async (token) => {
     return { accessToken };
 };
 
-module.exports = { registerUser, loginUser, getCurrentUser, refreshAccessToken };
+const logoutUser = async () => {
+    return {
+        message: "Logged out successfully. Please remove both accessToken and refreshToken on the client.",
+    };
+};
+
+module.exports = { registerUser, loginUser, getCurrentUser, refreshAccessToken, logoutUser };

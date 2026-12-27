@@ -5,7 +5,8 @@ const {
     registerUser,
     loginUser,
     getCurrentUser: getCurrentUserService,
-    refreshAccessToken
+    refreshAccessToken,
+    logoutUser
 } = require('../services/auth.service.js')
 
 const register = asyncHandler(async(req,res)=>{
@@ -50,4 +51,15 @@ const refreshToken = asyncHandler(async (req, res) => {
     );
 });
 
-module.exports = { register, login, getCurrentUser, refreshToken };
+const logout = asyncHandler(async (req, res) => {
+    const result = await logoutUser();
+    res.status(200).json(
+        new ApiResponse(
+            200,
+            result.message,
+            null
+        )
+    );
+});
+
+module.exports = { register, login, getCurrentUser, refreshToken, logout };

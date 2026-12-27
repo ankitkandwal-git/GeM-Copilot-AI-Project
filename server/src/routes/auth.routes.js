@@ -3,7 +3,7 @@ const router = express.Router()
 
 const validate = require('../middleware/validate.middleware.js')
 const authMiddleware = require('../middleware/auth.middleware.js')
-const { register, login, getCurrentUser, refreshToken } = require('../controllers/auth.controller.js')
+const { register, login, getCurrentUser, refreshToken, logout } = require('../controllers/auth.controller.js')
 const { loginSchema, registerSchema, refreshTokenSchema } = require('../validators/auth.validator.js')
 /**
  * @swagger
@@ -115,5 +115,22 @@ router.get('/me', authMiddleware, getCurrentUser)
  *         description: Invalid or expired refresh token
  */
 router.post('/refresh-token', validate(refreshTokenSchema), refreshToken)
+
+/**
+ * @swagger
+ * /auth/logout:
+ *   post:
+ *     summary: Logout the authenticated user
+ *     tags:
+ *       - Authentication
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Logged out successfully. Client must remove accessToken and refreshToken.
+ *       401:
+ *         description: Unauthorized
+ */
+router.post('/logout', authMiddleware, logout)
 
 module.exports = router
