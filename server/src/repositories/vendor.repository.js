@@ -110,12 +110,25 @@ const softDeleteVendor = async (id) => {
   return result.rows[0] || null;
 };
 
+const findVendorByUserId = async (userId) => {
+  const result = await pool.query(
+    `SELECT *
+     FROM vendors
+     WHERE created_by = $1 AND deleted_at IS NULL
+     ORDER BY id DESC
+     LIMIT 1`,
+    [userId]
+  );
+  return result.rows[0] || null;
+};
+
 module.exports = {
   getLastVendorCodeForYear,
   findDuplicateVendor,
   createVendor,
   findAllVendors,
   findVendorById,
+  findVendorByUserId,
   updateVendor,
   updateVendorStatus,
   softDeleteVendor,

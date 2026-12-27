@@ -38,16 +38,12 @@ const {
  *             type: object
  *             required:
  *               - tender_id
- *               - vendor_id
  *               - quoted_amount
  *               - delivery_days
  *               - technical_proposal
  *               - financial_proposal
  *             properties:
  *               tender_id:
- *                 type: integer
- *                 example: 1
- *               vendor_id:
  *                 type: integer
  *                 example: 1
  *               quoted_amount:

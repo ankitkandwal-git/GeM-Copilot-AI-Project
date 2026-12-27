@@ -62,16 +62,20 @@ const assertTenderEligibility = (tender) => {
 
 const createBid = async (data, user) => {
   const [vendor, tender] = await Promise.all([
-    vendorRepository.findVendorById(data.vendor_id),
+    vendorRepository.findVendorByUserId(user.id),
     tenderRepository.findTenderById(data.tender_id),
   ]);
+
+  if (!vendor) {
+    throw new ApiError(404, "Vendor profile not found");
+  }
 
   assertVendorEligibility(vendor, user);
   assertTenderEligibility(tender);
 
   const duplicate = await bidRepository.findDuplicateBid(
     data.tender_id,
-    data.vendor_id
+    vendor.id
   );
   if (duplicate) {
     throw new ApiError(409, "Vendor has already submitted a bid for this tender");
@@ -80,7 +84,13 @@ const createBid = async (data, user) => {
   const bid_number = await generateBidNumber();
 
   return bidRepository.createBid({
-    ...data,
+    tender_id: data.tender_id,
+    vendor_id: vendor.id,
+    quoted_amount: data.quoted_amount,
+    delivery_days: data.delivery_days,
+    technical_proposal: data.technical_proposal,
+    financial_proposal: data.financial_proposal,
+    remarks: data.remarks,
     bid_number,
     status: BID_STATUS.DRAFT,
   });

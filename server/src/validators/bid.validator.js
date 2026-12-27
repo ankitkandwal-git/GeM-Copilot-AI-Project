@@ -16,7 +16,6 @@ const positiveIntSchema = (label) =>
 const createBidSchema = z.object({
   body: z.object({
     tender_id: positiveIntSchema("tender_id"),
-    vendor_id: positiveIntSchema("vendor_id"),
     quoted_amount: z.coerce
       .number({ invalid_type_error: "quoted_amount must be a number" })
       .positive("quoted_amount must be greater than 0"),
