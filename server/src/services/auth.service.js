@@ -3,7 +3,12 @@ const bcrypt = require('bcrypt')
 const ApiError = require('../utils/ApiError.js')
 const generateAccessToken = require("../utils/generateAccessToken");
 const generateRefreshToken = require("../utils/generateRefreshToken");
-const {findUserByEmail,createUser,findRoleByName} = require('../repositories/user.repositories.js')
+const {
+    findUserByEmail,
+    findUserById,
+    createUser,
+    findRoleByName
+} = require('../repositories/user.repositories.js')
 
 const registerUser = async(userData) =>{
     const {full_name,email,phone,role,password} = userData;
@@ -53,4 +58,21 @@ const loginUser = async (userData) => {
 
 
 
-module.exports = { registerUser, loginUser };
+const getCurrentUser = async (userId) => {
+    const user = await findUserById(userId);
+    if (!user) {
+        throw new ApiError(404, "User not found");
+    }
+
+    return {
+        id: user.id,
+        full_name: user.full_name,
+        email: user.email,
+        phone: user.phone,
+        role_name: user.role_name,
+        is_active: user.is_active,
+        created_at: user.created_at,
+    };
+};
+
+module.exports = { registerUser, loginUser, getCurrentUser };

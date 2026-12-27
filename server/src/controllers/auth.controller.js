@@ -2,9 +2,10 @@ const asyncHandler = require('./asyncHandler.js')
 const ApiResponse = require('../utils/ApiResponse.js') 
 
 const {
-    registerUser
+    registerUser,
+    loginUser,
+    getCurrentUser: getCurrentUserService
 } = require('../services/auth.service.js')
-const {loginUser} = require('../services/auth.service.js')
 
 const register = asyncHandler(async(req,res)=>{
     const user = await registerUser(req.validateData.body)
@@ -26,4 +27,15 @@ const login = asyncHandler(async(req,res)=>{
         )
     ))
 })
-module.exports = { register,login };
+const getCurrentUser = asyncHandler(async (req, res) => {
+    const user = await getCurrentUserService(req.user.id);
+    res.status(200).json(
+        new ApiResponse(
+            200,
+            "Current user fetched successfully",
+            user
+        )
+    );
+});
+
+module.exports = { register, login, getCurrentUser };

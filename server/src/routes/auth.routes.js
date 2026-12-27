@@ -2,7 +2,8 @@ const express = require('express')
 const router = express.Router()
 
 const validate = require('../middleware/validate.middleware.js')
-const {register, login} = require('../controllers/auth.controller.js')
+const authMiddleware = require('../middleware/auth.middleware.js')
+const { register, login, getCurrentUser } = require('../controllers/auth.controller.js')
 const {loginSchema, registerSchema} = require('../validators/auth.validator.js')
 /**
  * @swagger
@@ -67,4 +68,24 @@ router.post('/register', validate(registerSchema), register)
 
 
 router.post('/login',validate(loginSchema),login)
+
+/**
+ * @swagger
+ * /auth/me:
+ *   get:
+ *     summary: Get currently authenticated user
+ *     tags:
+ *       - Authentication
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Current user fetched successfully
+ *       401:
+ *         description: Unauthorized
+ *       404:
+ *         description: User not found
+ */
+router.get('/me', authMiddleware, getCurrentUser)
+
 module.exports = router
