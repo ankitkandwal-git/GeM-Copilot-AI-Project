@@ -9,7 +9,8 @@ import {
   PURGE,
   REGISTER,
 } from "redux-persist";
-import storage from "redux-persist/lib/storage";
+import storageModule from "redux-persist/lib/storage";
+const storage = storageModule.default || storageModule;
 import authReducer from "../store/auth/authSlice";
 import { injectStore } from "../api/axios";
 
