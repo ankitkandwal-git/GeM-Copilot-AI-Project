@@ -1,6 +1,10 @@
 const ApiError = require("../utils/ApiError.js");
 const { TENDER_STATUS } = require("../constants/tenderStatus.js");
 const tenderRepository = require("../repositories/tender.repository.js");
+const { getCache, setCache, deleteCache } = require("../utils/cache.js");
+
+const TENDERS_LIST_KEY = "tenders:all";
+const tenderKey = (id) => `tenders:${id}`;
 
 const generateTenderNumber = async () => {
   const year = new Date().getFullYear();
@@ -19,23 +23,34 @@ const generateTenderNumber = async () => {
 const createTender = async (data, userId) => {
   const tender_number = await generateTenderNumber();
 
-  return tenderRepository.createTender({
+  const created = await tenderRepository.createTender({
     ...data,
     tender_number,
     status: TENDER_STATUS.DRAFT,
     created_by: userId,
   });
+  await deleteCache(TENDERS_LIST_KEY);
+  return created;
 };
 
 const getAllTenders = async () => {
-  return tenderRepository.findAllTenders();
+  const cached = await getCache(TENDERS_LIST_KEY);
+  if (cached) return cached;
+
+  const tenders = await tenderRepository.findAllTenders();
+  await setCache(TENDERS_LIST_KEY, tenders, 300);
+  return tenders;
 };
 
 const getTenderById = async (id) => {
+  const cached = await getCache(tenderKey(id));
+  if (cached) return cached;
+
   const tender = await tenderRepository.findTenderById(id);
   if (!tender) {
     throw new ApiError(404, "Tender not found");
   }
+  await setCache(tenderKey(id), tender, 300);
   return tender;
 };
 
@@ -55,7 +70,9 @@ const updateTender = async (id, data) => {
     throw new ApiError(400, "bid_end_date must be after bid_start_date");
   }
 
-  return tenderRepository.updateTender(id, data);
+  const updated = await tenderRepository.updateTender(id, data);
+  await deleteCache(TENDERS_LIST_KEY, tenderKey(id));
+  return updated;
 };
 
 const publishTender = async (id) => {
@@ -68,7 +85,12 @@ const publishTender = async (id) => {
     );
   }
 
-  return tenderRepository.updateTenderStatus(id, TENDER_STATUS.PUBLISHED);
+  const updated = await tenderRepository.updateTenderStatus(
+    id,
+    TENDER_STATUS.PUBLISHED
+  );
+  await deleteCache(TENDERS_LIST_KEY, tenderKey(id));
+  return updated;
 };
 
 const closeTender = async (id) => {
@@ -81,12 +103,19 @@ const closeTender = async (id) => {
     );
   }
 
-  return tenderRepository.updateTenderStatus(id, TENDER_STATUS.CLOSED);
+  const updated = await tenderRepository.updateTenderStatus(
+    id,
+    TENDER_STATUS.CLOSED
+  );
+  await deleteCache(TENDERS_LIST_KEY, tenderKey(id));
+  return updated;
 };
 
 const deleteTender = async (id) => {
   await getTenderById(id);
-  return tenderRepository.softDeleteTender(id);
+  const deleted = await tenderRepository.softDeleteTender(id);
+  await deleteCache(TENDERS_LIST_KEY, tenderKey(id));
+  return deleted;
 };
 
 module.exports = {

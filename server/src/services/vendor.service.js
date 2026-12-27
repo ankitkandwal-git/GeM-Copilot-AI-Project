@@ -1,6 +1,10 @@
 const ApiError = require("../utils/ApiError.js");
 const { VENDOR_STATUS } = require("../constants/vendorStatus.js");
 const vendorRepository = require("../repositories/vendor.repository.js");
+const { getCache, setCache, deleteCache } = require("../utils/cache.js");
+
+const VENDORS_LIST_KEY = "vendors:all";
+const vendorKey = (id) => `vendors:${id}`;
 
 const generateVendorCode = async () => {
   const year = new Date().getFullYear();
@@ -41,23 +45,37 @@ const createVendor = async (data, user) => {
   await assertNoDuplicate(data);
   const vendor_code = await generateVendorCode();
 
-  return vendorRepository.createVendor({
+  const created = await vendorRepository.createVendor({
     ...data,
     vendor_code,
     status: VENDOR_STATUS.PENDING,
     created_by: user.id,
   });
+  await deleteCache(VENDORS_LIST_KEY);
+  return created;
 };
 
 const getAllVendors = async (user) => {
-  const createdBy = user.role_name === "Vendor" ? user.id : null;
-  return vendorRepository.findAllVendors({ createdBy });
+  if (user.role_name === "Vendor") {
+    return vendorRepository.findAllVendors({ createdBy: user.id });
+  }
+
+  const cached = await getCache(VENDORS_LIST_KEY);
+  if (cached) return cached;
+
+  const vendors = await vendorRepository.findAllVendors();
+  await setCache(VENDORS_LIST_KEY, vendors, 300);
+  return vendors;
 };
 
 const getVendorById = async (id, user) => {
-  const vendor = await vendorRepository.findVendorById(id);
+  let vendor = await getCache(vendorKey(id));
   if (!vendor) {
-    throw new ApiError(404, "Vendor not found");
+    vendor = await vendorRepository.findVendorById(id);
+    if (!vendor) {
+      throw new ApiError(404, "Vendor not found");
+    }
+    await setCache(vendorKey(id), vendor, 300);
   }
 
   if (user.role_name === "Vendor" && vendor.created_by !== user.id) {
@@ -79,7 +97,9 @@ const updateVendor = async (id, data, user) => {
     id
   );
 
-  return vendorRepository.updateVendor(id, data);
+  const updated = await vendorRepository.updateVendor(id, data);
+  await deleteCache(VENDORS_LIST_KEY, vendorKey(id));
+  return updated;
 };
 
 const approveVendor = async (id) => {
@@ -93,7 +113,12 @@ const approveVendor = async (id) => {
     throw new ApiError(409, "Blocked vendor cannot be approved directly");
   }
 
-  return vendorRepository.updateVendorStatus(id, VENDOR_STATUS.APPROVED);
+  const updated = await vendorRepository.updateVendorStatus(
+    id,
+    VENDOR_STATUS.APPROVED
+  );
+  await deleteCache(VENDORS_LIST_KEY, vendorKey(id));
+  return updated;
 };
 
 const rejectVendor = async (id) => {
@@ -104,7 +129,12 @@ const rejectVendor = async (id) => {
     throw new ApiError(409, "Vendor is already rejected");
   }
 
-  return vendorRepository.updateVendorStatus(id, VENDOR_STATUS.REJECTED);
+  const updated = await vendorRepository.updateVendorStatus(
+    id,
+    VENDOR_STATUS.REJECTED
+  );
+  await deleteCache(VENDORS_LIST_KEY, vendorKey(id));
+  return updated;
 };
 
 const blockVendor = async (id) => {
@@ -115,14 +145,21 @@ const blockVendor = async (id) => {
     throw new ApiError(409, "Vendor is already blocked");
   }
 
-  return vendorRepository.updateVendorStatus(id, VENDOR_STATUS.BLOCKED);
+  const updated = await vendorRepository.updateVendorStatus(
+    id,
+    VENDOR_STATUS.BLOCKED
+  );
+  await deleteCache(VENDORS_LIST_KEY, vendorKey(id));
+  return updated;
 };
 
 const deleteVendor = async (id) => {
   const existing = await vendorRepository.findVendorById(id);
   if (!existing) throw new ApiError(404, "Vendor not found");
 
-  return vendorRepository.softDeleteVendor(id);
+  const deleted = await vendorRepository.softDeleteVendor(id);
+  await deleteCache(VENDORS_LIST_KEY, vendorKey(id));
+  return deleted;
 };
 
 module.exports = {
