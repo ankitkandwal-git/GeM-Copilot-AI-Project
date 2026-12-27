@@ -12,6 +12,11 @@ import TenderList from "../features/tender/pages/TenderList";
 import TenderDetails from "../features/tender/pages/TenderDetails";
 import CreateTender from "../features/tender/pages/CreateTender";
 import EditTender from "../features/tender/pages/EditTender";
+import VendorList from "../features/vendor/pages/VendorList";
+import VendorDetails from "../features/vendor/pages/VendorDetails";
+import CreateVendor from "../features/vendor/pages/CreateVendor";
+import EditVendor from "../features/vendor/pages/EditVendor";
+import MyVendorProfile from "../features/vendor/pages/MyVendorProfile";
 
 const AppRoutes = () => (
   <Routes>
@@ -38,6 +43,15 @@ const AppRoutes = () => (
 
         <Route element={<RoleRoute allowedRoles={["Admin"]} />}>
           <Route path="/tenders/:id/edit" element={<EditTender />} />
+        </Route>
+
+        <Route path="/vendors" element={<VendorList />} />
+        <Route path="/vendors/me" element={<MyVendorProfile />} />
+        <Route path="/vendors/:id" element={<VendorDetails />} />
+
+        <Route element={<RoleRoute allowedRoles={["Admin", "Vendor"]} />}>
+          <Route path="/vendors/new" element={<CreateVendor />} />
+          <Route path="/vendors/:id/edit" element={<EditVendor />} />
         </Route>
       </Route>
     </Route>
