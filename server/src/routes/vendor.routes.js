@@ -109,7 +109,7 @@ const {
 router.post(
   "/",
   authMiddleware,
-  authorizeRoles("Admin", "Vendor"),
+  authorizeRoles("Admin", "Vendor","Procurement Officer"),
   validate(createVendorSchema),
   createVendor
 );

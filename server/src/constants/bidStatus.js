@@ -1,0 +1,29 @@
+const BID_STATUS = Object.freeze({
+  DRAFT: "Draft",
+  SUBMITTED: "Submitted",
+  WITHDRAWN: "Withdrawn",
+  REJECTED: "Rejected",
+  SHORTLISTED: "Shortlisted",
+  AWARDED: "Awarded",
+});
+
+const BID_STATUS_VALUES = Object.freeze(Object.values(BID_STATUS));
+
+const BID_TRANSITIONS = Object.freeze({
+  [BID_STATUS.DRAFT]: [BID_STATUS.SUBMITTED],
+  [BID_STATUS.SUBMITTED]: [
+    BID_STATUS.SHORTLISTED,
+    BID_STATUS.REJECTED,
+    BID_STATUS.WITHDRAWN,
+  ],
+  [BID_STATUS.SHORTLISTED]: [BID_STATUS.AWARDED, BID_STATUS.REJECTED],
+  [BID_STATUS.REJECTED]: [],
+  [BID_STATUS.WITHDRAWN]: [],
+  [BID_STATUS.AWARDED]: [],
+});
+
+module.exports = {
+  BID_STATUS,
+  BID_STATUS_VALUES,
+  BID_TRANSITIONS,
+};
