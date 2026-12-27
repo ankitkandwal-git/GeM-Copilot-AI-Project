@@ -6,6 +6,7 @@ const tenderRoutes = require('./tender.routes.js')
 const vendorRoutes = require('./vendor.routes.js')
 const bidRoutes = require('./bid.routes.js')
 const aiRoutes = require('./ai.routes.js')
+const documentRoutes = require('./document.routes.js')
 
 router.use('/health',healthRoutes)
 router.use('/auth',authRoutes)
@@ -13,4 +14,5 @@ router.use('/tenders',tenderRoutes)
 router.use('/vendors',vendorRoutes)
 router.use('/bids',bidRoutes)
 router.use('/ai',aiRoutes)
+router.use('/documents',documentRoutes)
 module.exports = router
