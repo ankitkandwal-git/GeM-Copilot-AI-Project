@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import Sidebar from "../components/layout/Sidebar";
 import Footer from "../components/layout/Footer";
+import Breadcrumbs from "../components/common/Breadcrumbs";
 
 const MainLayout = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -16,6 +17,7 @@ const MainLayout = () => {
           onCloseMobile={() => setMobileOpen(false)}
         />
         <main className="flex-1 overflow-x-hidden p-4 sm:p-6">
+          <Breadcrumbs />
           <Outlet />
         </main>
       </div>

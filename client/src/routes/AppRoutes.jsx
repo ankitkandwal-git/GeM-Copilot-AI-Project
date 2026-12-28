@@ -1,64 +1,73 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import AuthLayout from "../layouts/AuthLayout";
 import MainLayout from "../layouts/MainLayout";
 import ProtectedRoute from "./ProtectedRoute";
 import RoleRoute from "./RoleRoute";
-import Login from "../pages/Login";
-import Register from "../pages/Register";
-import Dashboard from "../pages/Dashboard";
-import Unauthorized from "../pages/Unauthorized";
-import NotFound from "../pages/NotFound";
-import TenderList from "../features/tender/pages/TenderList";
-import TenderDetails from "../features/tender/pages/TenderDetails";
-import CreateTender from "../features/tender/pages/CreateTender";
-import EditTender from "../features/tender/pages/EditTender";
-import VendorList from "../features/vendor/pages/VendorList";
-import VendorDetails from "../features/vendor/pages/VendorDetails";
-import CreateVendor from "../features/vendor/pages/CreateVendor";
-import EditVendor from "../features/vendor/pages/EditVendor";
-import MyVendorProfile from "../features/vendor/pages/MyVendorProfile";
+import PageLoader from "../components/common/PageLoader";
+
+const Login = lazy(() => import("../pages/Login"));
+const Register = lazy(() => import("../pages/Register"));
+const Dashboard = lazy(() => import("../pages/Dashboard"));
+const Profile = lazy(() => import("../pages/Profile"));
+const Unauthorized = lazy(() => import("../pages/Unauthorized"));
+const ServerError = lazy(() => import("../pages/ServerError"));
+const NotFound = lazy(() => import("../pages/NotFound"));
+const TenderList = lazy(() => import("../features/tender/pages/TenderList"));
+const TenderDetails = lazy(() => import("../features/tender/pages/TenderDetails"));
+const CreateTender = lazy(() => import("../features/tender/pages/CreateTender"));
+const EditTender = lazy(() => import("../features/tender/pages/EditTender"));
+const VendorList = lazy(() => import("../features/vendor/pages/VendorList"));
+const VendorDetails = lazy(() => import("../features/vendor/pages/VendorDetails"));
+const CreateVendor = lazy(() => import("../features/vendor/pages/CreateVendor"));
+const EditVendor = lazy(() => import("../features/vendor/pages/EditVendor"));
+const MyVendorProfile = lazy(() => import("../features/vendor/pages/MyVendorProfile"));
 
 const AppRoutes = () => (
-  <Routes>
-    <Route path="/" element={<Navigate to="/login" replace />} />
+  <Suspense fallback={<PageLoader />}>
+    <Routes>
+      <Route path="/" element={<Navigate to="/login" replace />} />
 
-    <Route element={<AuthLayout />}>
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-    </Route>
+      <Route element={<AuthLayout />}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+      </Route>
 
-    <Route element={<ProtectedRoute />}>
-      <Route element={<MainLayout />}>
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/tenders" element={<TenderList />} />
-        <Route path="/tenders/:id" element={<TenderDetails />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<MainLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/tenders" element={<TenderList />} />
+          <Route path="/tenders/:id" element={<TenderDetails />} />
 
-        <Route
-          element={
-            <RoleRoute allowedRoles={["Admin", "Procurement Officer"]} />
-          }
-        >
-          <Route path="/tenders/new" element={<CreateTender />} />
-        </Route>
+          <Route
+            element={
+              <RoleRoute allowedRoles={["Admin", "Procurement Officer"]} />
+            }
+          >
+            <Route path="/tenders/new" element={<CreateTender />} />
+          </Route>
 
-        <Route element={<RoleRoute allowedRoles={["Admin"]} />}>
-          <Route path="/tenders/:id/edit" element={<EditTender />} />
-        </Route>
+          <Route element={<RoleRoute allowedRoles={["Admin"]} />}>
+            <Route path="/tenders/:id/edit" element={<EditTender />} />
+          </Route>
 
-        <Route path="/vendors" element={<VendorList />} />
-        <Route path="/vendors/me" element={<MyVendorProfile />} />
-        <Route path="/vendors/:id" element={<VendorDetails />} />
+          <Route path="/vendors" element={<VendorList />} />
+          <Route path="/vendors/me" element={<MyVendorProfile />} />
+          <Route path="/vendors/:id" element={<VendorDetails />} />
 
-        <Route element={<RoleRoute allowedRoles={["Admin", "Vendor"]} />}>
-          <Route path="/vendors/new" element={<CreateVendor />} />
-          <Route path="/vendors/:id/edit" element={<EditVendor />} />
+          <Route element={<RoleRoute allowedRoles={["Admin", "Vendor"]} />}>
+            <Route path="/vendors/new" element={<CreateVendor />} />
+            <Route path="/vendors/:id/edit" element={<EditVendor />} />
+          </Route>
         </Route>
       </Route>
-    </Route>
 
-    <Route path="/unauthorized" element={<Unauthorized />} />
-    <Route path="*" element={<NotFound />} />
-  </Routes>
+      <Route path="/unauthorized" element={<Unauthorized />} />
+      <Route path="/500" element={<ServerError />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  </Suspense>
 );
 
 export default AppRoutes;
