@@ -26,6 +26,9 @@ const BidList = lazy(() => import("../pages/bids/BidList"));
 const BidDetails = lazy(() => import("../pages/bids/BidDetails"));
 const SubmitBid = lazy(() => import("../pages/bids/SubmitBid"));
 const EditBid = lazy(() => import("../pages/bids/EditBid"));
+const DocumentList = lazy(() => import("../pages/documents/DocumentList"));
+const DocumentDetails = lazy(() => import("../pages/documents/DocumentDetails"));
+const UploadDocument = lazy(() => import("../pages/documents/UploadDocument"));
 
 const AppRoutes = () => (
   <Suspense fallback={<PageLoader />}>
@@ -79,6 +82,17 @@ const AppRoutes = () => (
           <Route element={<RoleRoute allowedRoles={["Vendor"]} />}>
             <Route path="/bids/new" element={<SubmitBid />} />
             <Route path="/bids/:id/edit" element={<EditBid />} />
+          </Route>
+
+          <Route path="/documents" element={<DocumentList />} />
+          <Route path="/documents/:id" element={<DocumentDetails />} />
+
+          <Route
+            element={
+              <RoleRoute allowedRoles={["Admin", "Procurement Officer"]} />
+            }
+          >
+            <Route path="/documents/upload" element={<UploadDocument />} />
           </Route>
         </Route>
       </Route>
