@@ -22,6 +22,10 @@ const VendorDetails = lazy(() => import("../features/vendor/pages/VendorDetails"
 const CreateVendor = lazy(() => import("../features/vendor/pages/CreateVendor"));
 const EditVendor = lazy(() => import("../features/vendor/pages/EditVendor"));
 const MyVendorProfile = lazy(() => import("../features/vendor/pages/MyVendorProfile"));
+const BidList = lazy(() => import("../pages/bids/BidList"));
+const BidDetails = lazy(() => import("../pages/bids/BidDetails"));
+const SubmitBid = lazy(() => import("../pages/bids/SubmitBid"));
+const EditBid = lazy(() => import("../pages/bids/EditBid"));
 
 const AppRoutes = () => (
   <Suspense fallback={<PageLoader />}>
@@ -59,6 +63,22 @@ const AppRoutes = () => (
           <Route element={<RoleRoute allowedRoles={["Admin", "Vendor"]} />}>
             <Route path="/vendors/new" element={<CreateVendor />} />
             <Route path="/vendors/:id/edit" element={<EditVendor />} />
+          </Route>
+
+          <Route
+            element={
+              <RoleRoute
+                allowedRoles={["Admin", "Procurement Officer", "Vendor"]}
+              />
+            }
+          >
+            <Route path="/bids" element={<BidList />} />
+            <Route path="/bids/:id" element={<BidDetails />} />
+          </Route>
+
+          <Route element={<RoleRoute allowedRoles={["Vendor"]} />}>
+            <Route path="/bids/new" element={<SubmitBid />} />
+            <Route path="/bids/:id/edit" element={<EditBid />} />
           </Route>
         </Route>
       </Route>
